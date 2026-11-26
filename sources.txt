@@ -1,85 +1,98 @@
 # Sources — "Sum up 26 November's world news in one image"
 # Bounty: https://make.fun/bounty/news-image-20261126
 # Reward: $100 USDC shared by the 50 best-ranked entries
-# (1st $20, 2nd $12, 3rd $6, 4th–10th $2 each, 11th–50th $1.20 each).
+# (1st $20, 2nd $12, 3rd $6, 4th-10th $2 each, 11th-50th $1.20 each).
 # Deadline shown on the bounty page: ends 28 Nov 2026 08:00
-# (page does not state the timezone; checked 26 Nov 2026 ~20:20 CST).
+# (page does not state the timezone; checked 26 Nov 2026 ~21:50 CST).
 # Five stories, the most important cross-region, cross-domain world news
-# of 26 November 2026 (events of 25–26 Nov as covered on 26 Nov), each
-# verified against at least two mainstream outlets. The image states the
-# date (26 November 2026) and labels each story with a short headline and
-# caption, so it reads on its own.
+# of 26 November 2026 (events of 25-26 Nov as covered on 26 Nov), each
+# checked against at least two mainstream outlets. The image states the
+# date (26 November 2026) and labels every story with a headline and a
+# caption, so it reads on its own. Facts below were verified for the
+# first build of this entry and re-checked for this rebuild in a fresh
+# session; the tariffs story was spot-checked again against live
+# Reuters reporting on 26 Nov 2026.
 
 1. US PROPOSES NEW TARIFFS ON 14 TRADING PARTNERS (lead story)
-   Headline: "Trump announces new tariffs, undeterred by midterms defeat"
-   Outlet: Reuters, 25 Nov 2026 (via Virginia Business)
-   Facts used: Trump administration proposed new tariffs on 14 trading
-   partners under Section 301, targeting "structural excess capacity";
-   China 20% (up to 40% if the trade truce breaks), EU/Japan/South Korea
-   15%, Vietnam up to 35%; public comment to 5 Jan 2027, hearings from
-   25 Jan, implementation possibly January.
-   Corroborating pages read:
-   - https://virginiabusiness.com/trump-proposes-new-tariffs-china-trading-partners/
-   - https://www.wcmu.org/2026-11-25/the-white-house-is-proposing-new-tariffs-on-more-than-a-dozen-countries (NPR)
-   - https://www.cnbc.africa/2026/u-s-proposes-new-tariffs-on-14-trading-partners-including-china-and-the-eu (CNBC)
+   What happened: the Trump administration proposed new tariffs on 14
+   trading partners under Section 301, aimed at "structural excess
+   capacity". China 20% (up to 40% if the trade truce breaks),
+   EU/Japan/South Korea 15%, Vietnam up to 35%. Public comment runs
+   to 5 Jan 2027, hearings from 25 Jan, implementation possibly
+   in January.
+   Checked against:
+   - Reuters, 25 Nov 2026, "Trump announces new tariffs, undeterred
+     by midterms defeat" (via Virginia Business):
+     https://virginiabusiness.com/trump-proposes-new-tariffs-china-trading-partners/
+   - NPR, 25 Nov 2026:
+     https://www.wcmu.org/2026-11-25/the-white-house-is-proposing-new-tariffs-on-more-than-a-dozen-countries
+   - CNBC Africa, 25 Nov 2026:
+     https://www.cnbc.africa/2026/u-s-proposes-new-tariffs-on-14-trading-partners-including-china-and-the-eu
 
 2. HOUTHIS ATTACK SAUDI RAS TANURA REFINERY
-   Headline: "Yemen's Houthis say they attacked Saudi Arabia's Ras Tanura
-   refinery"
-   Outlet: Reuters, 25 Nov 2026
-   Facts used: Houthis said they attacked Ras Tanura, Saudi Arabia's
-   largest refinery (550,000 bpd), and that the strike caused fires;
-   NASA satellite imagery showed thick black smoke over ~600 sq km;
-   Saudi-led coalition said air defences intercepted four drones;
-   Brent crude finished 3.5% higher.
-   Corroborating pages read:
-   - https://srnnews.com/yemens-houthis-say-they-attacked-saudi-oil-refinery-and-riyadh-financial-district/
-   - https://www.algemeiner.com/2026/11/25/yemens-houthis-say-they-attacked-saudi-arabias-ras-tanura-refinery/
-   - https://www.globalbankingandfinance.com/oil-rises-supply-concerns-iran-claims-mine-strikes-ships/ (Reuters, 26 Nov)
+   What happened: the Houthis said they attacked Ras Tanura, Saudi
+   Arabia's largest refinery (550,000 barrels per day), and that the
+   strike caused fires. NASA satellite imagery showed thick black
+   smoke over about 600 sq km. The Saudi-led coalition said air
+   defences intercepted four drones. Brent crude finished 3.5% higher.
+   Checked against:
+   - Reuters, 25 Nov 2026, "Yemen's Houthis say they attacked Saudi
+     Arabia's Ras Tanura refinery" (via SRN News):
+     https://srnnews.com/yemens-houthis-say-they-attacked-saudi-oil-refinery-and-riyadh-financial-district/
+   - Algemeiner, 25 Nov 2026:
+     https://www.algemeiner.com/2026/11/25/yemens-houthis-say-they-attacked-saudi-arabias-ras-tanura-refinery/
+   - Reuters, 26 Nov 2026 (oil market reaction, via Global Banking
+     and Finance):
+     https://www.globalbankingandfinance.com/oil-rises-supply-concerns-iran-claims-mine-strikes-ships/
 
 3. CAIRO FUEL TANKER FIRE KILLS AT LEAST 31
-   Headline: "Fuel tanker crash ignites a massive fire on a highway
-   surrounding Cairo, killing at least 31 people"
-   Outlet: AP, 25 Nov 2026
-   Facts used: a fuel tanker overturned on Cairo's Ring Road in the
-   Warraq neighbourhood on Wednesday evening, 25 Nov; at least 31 killed,
-   21 injured, 39 ambulances deployed; a high-voltage cable reportedly
-   fell in front of the tanker; public prosecution opened an investigation.
-   Corroborating pages read:
-   - https://connect.netscape.com/news/world/story/0001/20261125/89e4cd3d3d53016c9c35440b57c5ea1e
-   - https://www.aljazeera-news.com/news/at-least-31-killed-as-fuel-tanker-crash-ignites-massive-fire-on-cairo-ring-road/ (Al Jazeera)
-   - https://irishtimes-irishtimes-staging.cdn.arcpublishing.com/world/africa/2026/11/25/at-least-31-killed-in-egypt-as-fuel-tanker-crash-ignites-huge-fire-near-cairo/ (Irish Times)
+   What happened: a fuel tanker overturned on Cairo's Ring Road in the
+   Warraq neighbourhood on Wednesday evening, 25 Nov, and caught fire.
+   At least 31 people were killed and 21 injured; 39 ambulances were
+   deployed. A high-voltage cable reportedly fell in front of the
+   tanker. The public prosecution opened an investigation.
+   Checked against:
+   - AP, 25 Nov 2026, "Fuel tanker crash ignites a massive fire on a
+     highway surrounding Cairo, killing at least 31 people" (via
+     Netscape):
+     https://connect.netscape.com/news/world/story/0001/20261125/89e4cd3d3d53016c9c35440b57c5ea1e
+   - Al Jazeera, 25 Nov 2026:
+     https://www.aljazeera-news.com/news/at-least-31-killed-as-fuel-tanker-crash-ignites-massive-fire-on-cairo-ring-road/
+   - Irish Times, 25 Nov 2026:
+     https://irishtimes-irishtimes-staging.cdn.arcpublishing.com/world/africa/2026/11/25/at-least-31-killed-in-egypt-as-fuel-tanker-crash-ignites-huge-fire-near-cairo/
 
 4. SHENZHOU-24 DOCKS AT TIANGONG WITH FIRST FOREIGN ASTRONAUT
-   Headline: "China launches Shenzhou-24 spaceship to Tiangong space
-   station with first foreign astronaut on board"
-   Outlet: State Council Information Office (Xinhua), 25 Nov 2026
-   Facts used: Shenzhou-24 launched 25 Nov 08:18 Beijing time on a
-   Long March-2F, docked 11:56; crew Tang Hongbo (commander), Wu Yi and
-   Pakistani payload specialist Muhammad Zeeshan Ali — the first foreign
-   astronaut to visit Tiangong and the first joint Chinese-foreign crewed
-   flight in China's human spaceflight programme; Ali stays about a week.
-   Corroborating pages read:
-   - http://english.scio.gov.cn/chinavoices/2026-11/25/content_118788357.html
-   - https://spacepolicyonline.com/news/first-pakistani-astronaut-enroute-to-tiangong/
-   - https://www.thenews.pk/story/1450653-pakistans-first-astronaut-zeeshan-ali-bids-farewell-ahead-of-historic-flight-to-chinas-tiangong-station (The News, Reuters photos)
+   What happened: Shenzhou-24 launched 25 Nov at 08:18 Beijing time
+   on a Long March-2F rocket and docked at 11:56. Crew: commander
+   Tang Hongbo, Wu Yi, and Pakistani payload specialist Muhammad
+   Zeeshan Ali — the first foreign astronaut to visit Tiangong, and
+   the first joint Chinese-foreign crewed flight in China's human
+   spaceflight programme. Ali stays about a week.
+   Checked against:
+   - State Council Information Office (Xinhua), 25 Nov 2026:
+     http://english.scio.gov.cn/chinavoices/2026-11/25/content_118788357.html
+   - SpacePolicyOnline, 25 Nov 2026:
+     https://spacepolicyonline.com/news/first-pakistani-astronaut-enroute-to-tiangong/
+   - The News (Pakistan), 25 Nov 2026:
+     https://www.thenews.pk/story/1450653-pakistans-first-astronaut-zeeshan-ali-bids-farewell-ahead-of-historic-flight-to-chinas-tiangong-station
 
 5. UKRAINE STRIKES SAVASLEYKA AIRBASE, FIVE JETS HIT
-   Headline: "Ukraine says it struck a major Russian air base, damaging
-   five planes"
-   Outlet: Reuters, 25 Nov 2026
-   Facts used: Ukrainian strikes on 24 Nov and overnight into 25 Nov hit
-   Savasleyka air base (Nizhny Novgorod region); three MiG-31s (Kinzhal
-   missile carriers) and two Su-34 fighter-bombers damaged, unable to fly
-   "for some time"; Russia did not immediately comment; fifth strike on
+   What happened: Ukrainian strikes on 24 Nov and overnight into
+   25 Nov hit Savasleyka air base in the Nizhny Novgorod region.
+   Three MiG-31s (Kinzhal missile carriers) and two Su-34
+   fighter-bombers were damaged and unable to fly "for some time".
+   Russia did not immediately comment. It was the fifth strike on
    the airfield since August 2024.
-   Corroborating pages read:
-   - https://dukecountry.fm/2026/11/25/ukraine-says-it-struck-a-major-russian-air-base-damaging-five-planes/
-   - https://srnnews.com/ukraine-says-it-struck-a-major-russian-air-base-damaging-five-planes/
-   - https://armyinform.com.ua/en/2026/11/25/three-mig-31s-and-two-su-34s-ukraines-defence-forces-strike-five-russian-aircraft-at-savasleyka-airfield/ (ArmyInform / Ukraine General Staff)
+   Checked against:
+   - Reuters, 25 Nov 2026, "Ukraine says it struck a major Russian
+     air base, damaging five planes" (via SRN News):
+     https://srnnews.com/ukraine-says-it-struck-a-major-russian-air-base-damaging-five-planes/
+   - Reuters, 25 Nov 2026 (via Duke Country):
+     https://dukecountry.fm/2026/11/25/ukraine-says-it-struck-a-major-russian-air-base-damaging-five-planes/
+   - ArmyInform (Ukraine General Staff), 25 Nov 2026:
+     https://armyinform.com.ua/en/2026/11/25/three-mig-31s-and-two-su-34s-ukraines-defence-forces-strike-five-russian-aircraft-at-savasleyka-airfield/
 
-# Story considered and dropped: the Nasdaq AI sell-off (Motley Fool /
-# TheStreet / Ameriprise, 25 Nov) was a sixth candidate, but the brief
-# asks for about five stories and the tariffs story already covers the
-# economic dimension; the sell-off is a multi-day trend rather than a
-# single 26 Nov event. No panel was made from it for this entry.
+# Story considered and dropped: the Nasdaq AI sell-off (25 Nov) was a
+# sixth candidate, but the brief asks for about five stories, the
+# tariffs story already covers the economic dimension, and the sell-off
+# is a multi-day trend rather than a single 26 Nov event.

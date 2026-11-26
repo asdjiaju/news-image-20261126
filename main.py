@@ -1,28 +1,29 @@
 #!/usr/bin/env python3
-"""make.fun bounty entry: 'Sum up 26 November's world news in one image'.
+"""Entry program for the make.fun 26 November 2026 news-image bounty.
 
-Writes one image to /output/entry.png. The image is bundled in this
-repository as entry.png; this program simply copies it, with no network
-access, so two runs always write identical bytes.
+The finished newspaper image ships in this repository as entry.png.
+Running this file copies that image to /output/entry.png. It uses
+only the Python standard library, touches no network, and always
+writes the same bytes, so the grader's two runs agree.
 """
-import os
+from pathlib import Path
 import shutil
 import sys
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-SRC = os.path.join(HERE, "entry.png")
-DST = "/output/entry.png"
+REPO = Path(__file__).resolve().parent
+IMAGE = REPO / "entry.png"
+TARGET = Path("/output/entry.png")
 
 
-def main() -> int:
-    if not os.path.isfile(SRC):
-        print("entry.png not found next to main.py", file=sys.stderr)
+def copy_entry() -> int:
+    if not IMAGE.is_file():
+        print("entry.png is missing next to this script", file=sys.stderr)
         return 1
-    os.makedirs(os.path.dirname(DST), exist_ok=True)
-    shutil.copyfile(SRC, DST)
-    print("wrote", DST)
+    TARGET.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(IMAGE, TARGET)
+    print("wrote", TARGET)
     return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(copy_entry())

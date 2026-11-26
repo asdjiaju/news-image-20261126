@@ -1,210 +1,233 @@
 #!/usr/bin/env python3
-"""Build the make.fun news-image entry: 'The World in One Picture - 26 Nov 2026'.
+"""Build entry.png for the make.fun bounty 'Sum up 26 November's world news
+in one image' (news-image-20261126).
 
-1024x1024, newspaper style (same structure as the 24 Nov entry): masthead
-with the date, one lead story, a 2x2 grid of four more stories. Each story
-has an AI-generated photo panel plus a short, clearly readable headline and
-one-to-two-line caption, so the picture explains itself to someone who has
-not seen the news. The date (26 November 2026) is stated in the masthead.
+Layout: a newspaper front page, 1024x1024. The masthead names the day
+(THURSDAY, 26 NOVEMBER 2026), a lead story on the US tariff proposal
+sits above a 2x2 grid of four more stories. Every photo panel is cropped
+from one AI-generated poster (POSTER) made for this entry: a 1152x2048
+contact sheet, 2 columns x 3 rows, no text, no faces, no logos.
 
-Photo panels are cropped from the AI-generated poster
-(media-generation-poster-raw-*.png, 1152x2048, generated for this bounty
-only from the prompt in PROMPT below). This script only crops/resizes
-(LANCZOS) and draws text (DejaVu fonts) deterministically.
+Deterministic: fixed fonts, fixed text, fixed crop boxes, no timestamps
+and no randomness, so repeated runs write identical bytes. The output is
+PNG when it fits in 1 MiB, otherwise JPEG quality 85 (still named
+entry.png, as the rules allow either format under that name).
 
-Output: entry.png, 1024x1024, <= 1 MiB. PNG is tried first; if the PNG is
-over 1 MiB the entry is saved as JPEG quality 85 under the same name
-entry.png (the brief allows PNG or JPEG named entry.png). Re-running this
-script on the same poster-raw file always writes identical bytes.
+Poster grid measured from the generated file (white gutters):
+  columns x: 31..568 and 583..1121
+  rows    y: 29..688, 703..1352 and 1367..2018
+Panels used, in reading order:
+  (0,0) container port      -> lead: US tariffs
+  (1,0) refinery smoke      -> Houthis hit Ras Tanura
+  (0,1) burning tanker      -> Cairo tanker fire
+  (1,1) rocket + station    -> Shenzhou-24 docks
+  (0,2) fighter jets        -> Ukraine hits Savasleyka airbase
+  (1,2) city skyline        -> spare, not used
 """
-import os
+import hashlib
+import io
+import textwrap
+from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-POSTER = "media-generation-poster-raw-0-bc0c88ee-20a5-4ba4-b701-f52654e1d525.png"
-DST = "entry.png"
+ROOT = Path(__file__).resolve().parent
+OUT = ROOT / "entry.png"
+
+
+def find_poster():
+    """Locate the AI poster: beside this script, else in the sibling folder."""
+    for folder in (ROOT, ROOT.parent / (ROOT.name + "-poster")):
+        hits = sorted(folder.glob("media-generation-*.png"))
+        if hits:
+            return hits[0]
+    raise FileNotFoundError("AI poster not found next to build_image.py")
+
 W, H = 1024, 1024
-LIMIT = 1_048_576  # 1 MiB
+MARGIN = 28
+CONTENT = W - 2 * MARGIN
+PAPER = (248, 244, 232)
+INK = (17, 17, 17)
+RED = (179, 32, 44)
+MUTED = (90, 83, 72)
+RULE = (17, 17, 17)
 
-PAPER = (247, 243, 236)
-INK = (20, 24, 32)
-NAVY = (18, 33, 62)
-RED = (178, 34, 34)
-GREY = (92, 96, 104)
-CARD = (255, 255, 255)
-RULE = (210, 203, 190)
-
-PROMPT = """A vertical 9:16 photorealistic news poster divided into a clean
-2-column by 3-row grid of six equal panels with thin dark gaps between them,
-each panel a separate dramatic news scene. Absolutely no text, no letters,
-no numbers, no digits, no captions, no logos, no watermarks anywhere in the
-image. No identifiable real people, no faces in close-up.
-Top-left: container port at dusk, cargo ship with colorful containers
-stopped before a tall concrete barrier wall across the harbor (US tariffs).
-Top-right: oil refinery at night, thick black smoke column, flames
-(Ras Tanura attack). Middle-left: ring road highway at night, overturned
-fuel tanker engulfed in flames, charred cars, fire truck (Cairo fire).
-Middle-right: space station above Earth at sunrise, rocket launching
-(Shenzhou-24 / Tiangong). Bottom-left: military airfield at dawn, fighter
-jets, one damaged jet smoking, explosion glow (Savasleyka strike).
-Bottom-right: trading floor screen, steep red line chart plunging, computer
-microchip in foreground (Nasdaq AI sell-off). Cinematic photojournalistic
-style, sharp detail, rich color."""
-
-# Panel bounds inside the poster (2 cols x 3 rows, thin dark gaps).
-PANELS = {
-    "tariffs": (6, 6, 570, 677),
-    "refinery": (582, 6, 1146, 677),
-    "cairo": (6, 689, 570, 1359),
-    "space": (582, 689, 1146, 1359),
-    "jets": (6, 1371, 570, 2042),
-}
-
-FONT_DIR = "/usr/share/fonts/truetype/dejavu/"
+FONT_DIR = "/usr/share/fonts/truetype/dejavu"
 
 
 def font(name, size):
-    return ImageFont.truetype(FONT_DIR + name, size)
+    return ImageFont.truetype(str(Path(FONT_DIR) / name), size)
 
 
-F_TITLE = font("DejaVuSerif-Bold.ttf", 40)
-F_DATE = font("DejaVuSans.ttf", 22)
-F_BADGE = font("DejaVuSans-Bold.ttf", 28)
-F_BADGE_SM = font("DejaVuSans-Bold.ttf", 22)
-F_TAG = font("DejaVuSans-Bold.ttf", 18)
-F_HEAD = font("DejaVuSans-Bold.ttf", 32)
-F_HEAD_SM = font("DejaVuSans-Bold.ttf", 23)
-F_BODY = font("DejaVuSans.ttf", 21)
-F_BODY_SM = font("DejaVuSans.ttf", 18)
-F_SRC = font("DejaVuSans.ttf", 16)
-F_FOOT = font("DejaVuSans.ttf", 17)
+SERIF_B = lambda s: font("DejaVuSerif-Bold.ttf", s)  # noqa: E731
+SANS = lambda s: font("DejaVuSans.ttf", s)  # noqa: E731
+SANS_B = lambda s: font("DejaVuSans-Bold.ttf", s)  # noqa: E731
+
+# Crop boxes inside the poster (6 px inset clear of the white gutters).
+PANELS = {
+    "port": (37, 35, 562, 682),
+    "refinery": (589, 35, 1115, 682),
+    "tanker": (37, 709, 562, 1346),
+    "rocket": (589, 709, 1115, 1346),
+    "jets": (37, 1373, 562, 2012),
+}
+
+
+def crop_to(poster, box, tw, th, focus_y=0.5):
+    """Centre-crop a poster panel to the target aspect, then resize."""
+    x0, y0, x1, y1 = box
+    pw, ph = x1 - x0, y1 - y0
+    want = tw / th
+    if pw / ph > want:  # panel wider than target: trim sides
+        cw = int(ph * want)
+        cx0 = x0 + (pw - cw) // 2
+        crop = (cx0, y0, cx0 + cw, y1)
+    else:  # panel taller than target: trim top/bottom around focus
+        ch = int(pw / want)
+        cy0 = y0 + int((ph - ch) * focus_y)
+        crop = (x0, cy0, x1, cy0 + ch)
+    return poster.crop(crop).resize((tw, th), Image.LANCZOS)
 
 
 def wrap(draw, text, fnt, max_w):
-    words, lines, cur = text.split(), [], ""
-    for w in words:
-        t = (cur + " " + w).strip()
-        if draw.textlength(t, font=fnt) <= max_w:
-            cur = t
+    """Greedy word wrap measured with the real font; returns lines."""
+    lines, cur = [], ""
+    for word in text.split():
+        trial = word if not cur else cur + " " + word
+        if draw.textlength(trial, font=fnt) <= max_w:
+            cur = trial
         else:
             if cur:
                 lines.append(cur)
-            cur = w
+            cur = word
     if cur:
         lines.append(cur)
     return lines
 
 
-def crop_to_aspect(im, aspect, fy=0.5):
-    """Crop im to the given w/h aspect, window centred at vertical
-    fraction fy of the image (0 = top, 1 = bottom)."""
-    w, h = im.size
-    if w / h > aspect:  # too wide: crop width
-        nw = int(h * aspect)
-        x0 = (w - nw) // 2
-        return im.crop((x0, 0, x0 + nw, h))
-    nh = int(w / aspect)
-    y0 = int((h - nh) * fy)
-    return im.crop((0, y0, w, y0 + nh))
+def draw_lines(draw, x, y, lines, fnt, fill, leading):
+    for line in lines:
+        draw.text((x, y), line, font=fnt, fill=fill)
+        y += leading
+    return y
 
 
-def main() -> None:
-    poster = Image.open(POSTER).convert("RGB")
-    panels = {}
-    for key, box in PANELS.items():
-        panels[key] = poster.crop(box)
+def main():
+    poster = Image.open(find_poster()).convert("RGB")
+    page = Image.new("RGB", (W, H), PAPER)
+    d = ImageDraw.Draw(page)
 
-    img = Image.new("RGB", (W, H), PAPER)
-    d = ImageDraw.Draw(img)
+    # ---- Masthead -----------------------------------------------------
+    title = "THE DAILY WORLD"
+    tf = SERIF_B(56)
+    tw = d.textlength(title, font=tf)
+    d.text(((W - tw) / 2, 16), title, font=tf, fill=INK)
+    d.line([(MARGIN, 88), (W - MARGIN, 88)], fill=RULE, width=2)
 
-    # ---- Masthead (date is stated here, as the brief requires) ----
-    d.rectangle([0, 0, W, 100], fill=NAVY)
-    d.text((36, 22), "THE WORLD IN ONE PICTURE", font=F_TITLE,
-           fill=(255, 255, 255))
-    d.text((36, 68), "THURSDAY, 26 NOVEMBER 2026", font=F_DATE,
-           fill=(200, 205, 215))
-    d.rectangle([W - 168, 0, W, 100], fill=RED)
-    d.text((W - 150, 18), "26 NOV", font=F_BADGE, fill=(255, 255, 255))
-    d.text((W - 150, 56), "2026", font=F_BADGE_SM, fill=(255, 235, 235))
+    date = "THURSDAY, 26 NOVEMBER 2026"
+    df = SANS_B(20)
+    d.text((MARGIN, 98), date, font=df, fill=INK)
+    badge = "26 NOV 2026"
+    bf = SANS_B(18)
+    bw = int(d.textlength(badge, font=bf)) + 24
+    bx = W - MARGIN - bw
+    d.rounded_rectangle([(bx, 96), (bx + bw, 126)], radius=4, fill=RED)
+    d.text((bx + 12, 101), badge, font=bf, fill=(255, 255, 255))
+    d.line([(MARGIN, 134), (W - MARGIN, 134)], fill=RULE, width=3)
+    d.line([(MARGIN, 140), (W - MARGIN, 140)], fill=RULE, width=1)
 
-    # ---- Lead story: US tariffs ----
-    lx, ly, lw, lh = 36, 112, 952, 244
-    d.rectangle([lx, ly, lx + lw, ly + lh], fill=CARD, outline=RULE, width=2)
-    d.rectangle([lx, ly, lx + 10, ly + lh], fill=RED)
-    lead_img = crop_to_aspect(panels["tariffs"], 360 / 244, fy=0.55)
-    lead_img = lead_img.resize((360, 244), Image.LANCZOS)
-    img.paste(lead_img, (lx + 10, ly))
-    tx = lx + 390
-    d.text((tx, ly + 14), "TRADE  \u00b7  TOP STORY", font=F_TAG, fill=RED)
-    d.text((tx, ly + 40), "US HITS 14 PARTNERS", font=F_HEAD, fill=INK)
-    d.text((tx, ly + 78), "WITH NEW TARIFFS", font=F_HEAD, fill=INK)
-    lead_body = ("Trump proposes levies up to 40% on China in a new "
-                 "Section 301 fight over excess factory capacity. Public "
-                 "comment runs to Jan 5.")
-    y = ly + 124
-    for ln in wrap(d, lead_body, F_BODY, lw - 390 - 20)[:3]:
-        d.text((tx, y), ln, font=F_BODY, fill=(48, 52, 62))
-        y += 27
-    d.text((tx, ly + lh - 30), "Sources: Reuters \u00b7 NPR \u00b7 CNBC",
-           font=F_SRC, fill=GREY)
+    # ---- Lead story ---------------------------------------------------
+    ly = 152
+    lead_photo = crop_to(poster, PANELS["port"], 470, 240, focus_y=0.58)
+    page.paste(lead_photo, (MARGIN, ly))
+    d.rectangle([(MARGIN, ly), (MARGIN + 470, ly + 240)], outline=INK, width=1)
 
-    # ---- 2x2 grid ----
-    cards = [
-        ("refinery", "ENERGY", "HOUTHIS HIT SAUDI'S BIGGEST REFINERY",
-         "Ras Tanura hit; smoke over 600 sq km.",
-         "Source: Reuters", 0.45),
-        ("cairo", "DISASTER", "CAIRO TANKER FIRE KILLS 31",
-         "Tanker overturns on Ring Road; 31 killed.",
-         "Sources: AP \u00b7 Al Jazeera", 0.5),
-        ("space", "SPACE", "FIRST FOREIGN ASTRONAUT REACHES TIANGONG",
-         "Shenzhou-24 docks; first foreign guest aboard.",
-         "Sources: Xinhua \u00b7 SpacePolicyOnline", 0.45),
-        ("jets", "WAR", "UKRAINE HITS FIVE JETS AT RUSSIAN AIRBASE",
-         "Five jets hit at Savasleyka airbase.",
+    tx = MARGIN + 494
+    tw_ = W - MARGIN - tx
+    y = ly + 2
+    d.text((tx, y), "TRADE  •  LEAD STORY", font=SANS_B(15), fill=RED)
+    y += 26
+    head = "US proposes new tariffs on 14 trading partners"
+    y = draw_lines(d, tx, y, wrap(d, head, SERIF_B(32), tw_), SERIF_B(32), INK, 38)
+    y += 6
+    body = (
+        "Washington unveiled new duties under Section 301, aimed at "
+        "excess capacity. China faces 20%, rising to 40% if the truce "
+        "breaks; the EU, Japan and South Korea face 15%. "
+        "Public comment runs to Jan 5."
+    )
+    y = draw_lines(d, tx, y, wrap(d, body, SANS(16), tw_), SANS(16), INK, 21)
+    y += 8
+    d.text((tx, y), "Source: Reuters, NPR, CNBC  •  25 Nov 2026",
+           font=SANS(12), fill=MUTED)
+
+    d.line([(MARGIN, 406), (W - MARGIN, 406)], fill=RULE, width=2)
+
+    # ---- 2x2 grid -----------------------------------------------------
+    stories = [
+        ("refinery", "ENERGY", "Houthis hit Saudi refinery",
+         "An attack on Ras Tanura, the kingdom's largest refinery, "
+         "sent smoke over 600 sq km. Brent crude rose 3.5%.",
+         "Source: Reuters", 0.25),
+        ("tanker", "DISASTER", "Cairo tanker fire kills at least 31",
+         "A fuel tanker overturned on the Ring Road and burst into "
+         "flames. At least 31 people died and 21 were hurt.",
+         "Source: AP, Al Jazeera", 0.5),
+        ("rocket", "SPACE", "Shenzhou-24 reaches Tiangong",
+         "China's crew docked with Tiangong, carrying Pakistan's "
+         "Muhammad Zeeshan Ali, the first foreign astronaut aboard.",
+         "Source: Xinhua", 0.68),
+        ("jets", "WAR", "Ukraine hits airbase, five jets damaged",
+         "Strikes on Savasleyka damaged three MiG-31s and two Su-34s, "
+         "leaving them unable to fly for some time.",
          "Source: Reuters", 0.55),
     ]
-    gx, gy = 36, 368
-    cw, ch, gap = 468, 298, 16
-    for i, (key, tag, head, body, src, fy) in enumerate(cards):
-        x = gx + (i % 2) * (cw + gap)
-        yy = gy + (i // 2) * (ch + gap)
-        d.rectangle([x, yy, x + cw, yy + ch], fill=CARD, outline=RULE, width=2)
-        d.rectangle([x, yy, x + cw, yy + 6], fill=NAVY)
-        pic = crop_to_aspect(panels[key], cw / 148, fy=fy)
-        pic = pic.resize((cw, 148), Image.LANCZOS)
-        img.paste(pic, (x, yy + 6))
-        # Fixed text stack: tag / headline (<=2 lines) / one-line body / source.
-        # Slots are sized so nothing can run into the next line or the card edge.
-        d.text((x + 18, yy + 160), tag, font=F_TAG, fill=RED)
-        hy = yy + 184
-        for ln in wrap(d, head, F_HEAD_SM, cw - 36)[:2]:
-            d.text((x + 18, hy), ln, font=F_HEAD_SM, fill=INK)
-            hy += 27
-        d.text((x + 18, yy + 242), body, font=F_BODY_SM, fill=(48, 52, 62))
-        d.text((x + 18, yy + 268), src, font=F_SRC, fill=GREY)
+    cell_w = (CONTENT - 16) // 2
+    cell_h = 272
+    gx, gy = MARGIN, 420
+    for i, (panel, kicker, headline, caption, source, focus) in enumerate(stories):
+        cx = gx + (i % 2) * (cell_w + 16)
+        cy = gy + (i // 2) * (cell_h + 12)
+        photo = crop_to(poster, PANELS[panel], 190, 200, focus_y=focus)
+        page.paste(photo, (cx, cy))
+        d.rectangle([(cx, cy), (cx + 190, cy + 200)], outline=INK, width=1)
+        tx2 = cx + 202
+        tw2 = cx + cell_w - tx2
+        y = cy + 2
+        d.text((tx2, y), kicker, font=SANS_B(13), fill=RED)
+        y += 22
+        y = draw_lines(d, tx2, y, wrap(d, headline, SERIF_B(18), tw2),
+                       SERIF_B(18), INK, 22)
+        y += 4
+        y = draw_lines(d, tx2, y, wrap(d, caption, SANS(13), tw2),
+                       SANS(13), INK, 17)
+        d.text((tx2, cy + 200 - 14), source, font=SANS(11), fill=MUTED)
 
-    # ---- Footer ----
-    fy = gy + 2 * ch + gap + 10
-    d.line([36, fy, W - 36, fy], fill=RULE, width=2)
-    d.text((36, fy + 8),
-           "Sources: Reuters \u00b7 AP \u00b7 NPR \u00b7 CNBC \u00b7 Al Jazeera \u00b7 "
-           "Xinhua \u00b7 SpacePolicyOnline \u00b7 Irish Times",
-           font=F_FOOT, fill=GREY)
+    # ---- Footer -------------------------------------------------------
+    fy = 986
+    d.line([(MARGIN, fy), (W - MARGIN, fy)], fill=RULE, width=1)
+    foot = "All photos are AI-generated illustrations. No real-person photos."
+    ff = SANS(12)
+    fw = d.textlength(foot, font=ff)
+    d.text(((W - fw) / 2, fy + 7), foot, font=ff, fill=MUTED)
 
-    # ---- Save: PNG if it fits in 1 MiB, else JPEG (brief allows either) ----
-    img.save(DST, "PNG", optimize=True)
-    size = os.path.getsize(DST)
-    fmt = "PNG"
-    if size > LIMIT:
-        img.save(DST, "JPEG", quality=85, optimize=True)
-        size = os.path.getsize(DST)
-        fmt = "JPEG q85"
-    if size > LIMIT:
-        img.save(DST, "JPEG", quality=75, optimize=True)
-        size = os.path.getsize(DST)
-        fmt = "JPEG q75"
-    print("saved", DST, img.size, fmt, size, "bytes")
+    # ---- Save: PNG if it fits, else JPEG q85 -------------------------
+    buf = io.BytesIO()
+    page.save(buf, format="PNG")
+    data = buf.getvalue()
+    if len(data) > 1048576:
+        buf = io.BytesIO()
+        page.save(buf, format="JPEG", quality=85)
+        data = buf.getvalue()
+    with open(OUT, "wb") as fh:
+        fh.write(data)
+    print("wrote", OUT, len(data), "bytes",
+          hashlib.sha256(data).hexdigest())
+
+
+def _run():
+    main()
 
 
 if __name__ == "__main__":
-    main()
+    _run()
